@@ -1,0 +1,1 @@
+add_subdirectory(prog1_mandelbrot_threads)

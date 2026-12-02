@@ -3,3 +3,5 @@ build/
 .aider*
 data/
 
+.aider.conf.yml
+.git

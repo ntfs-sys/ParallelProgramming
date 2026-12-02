@@ -1,0 +1,2095 @@
+# dump_tree.sh — 2026-12-03T02:15:53+04:00
+# WARNING: в дамп попадут все текстовые файлы, включая .env и т.п.
+
+# TREE
+
+├── CMakeLists.json
+├── CMakeLists.txt
+├── .gitignore
+├── lab1
+│   ├── CMakeLists.txt
+│   ├── cpp
+│   │   ├── CMakeLists.txt
+│   │   ├── IOMatrix.cppm
+│   │   ├── main.cpp
+│   │   ├── Multiplyer.cppm
+│   │   └── RMatrix.cppm
+│   ├── py
+│   │   └── main.py
+│   └── README.md
+├── lab2
+│   ├── CMakeLists.txt
+│   ├── cpp
+│   │   ├── CMakeLists.txt
+│   │   ├── IOMatrix.cppm
+│   │   ├── main.cpp
+│   │   ├── Multiplyer.cppm
+│   │   └── RMatrix.cppm
+│   └── README.md
+├── lab3
+│   ├── CMakeLists.txt
+│   ├── cpp
+│   │   ├── CMakeLists.txt
+│   │   └── main.cpp
+│   ├── py
+│   │   └── main.py
+│   ├── README.md
+│   └── run.sbatch
+├── lab4
+│   ├── cpp
+│   │   ├── CMakeLists.txt
+│   │   └── main.cu
+│   ├── py
+│   │   └── main.py
+│   └── README.md
+├── lab5
+│   ├── CMakeLists.txt
+│   ├── prog1_mandelbrot_threads
+│   │   ├── CMakeLists.txt
+│   │   ├── main.cpp
+│   │   ├── mandelbrot.cpp
+│   │   └── mandelbrot.hpp
+│   └── README.md
+├── project_dump.txt
+└── README.md
+
+
+===== FILE: .gitignore =====
+build/
+.vscode/
+.aider*
+data/
+
+.aider.conf.yml
+.git
+
+
+===== FILE: CMakeLists.json =====
+{
+  "version": 9,
+  "configurePresets": [
+    {
+      "name": "ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Ninja",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+
+    },
+    {
+      "name": "vcpkg",
+      "hidden": true,
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+    },
+    {
+      "name": "debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" },
+      "hidden": true
+    },
+    {
+      "name": "release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+      "hidden": true
+    },
+    {
+      "name": "gcc",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_CXX_FLAGS": "-Wall -Wconversion -Wextra -Wpedantic"
+      },
+      "hidden": true
+    },
+    {
+      "name": "clang",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" },
+      "hidden": true
+    },
+    {
+      "name": "gcc-debug",
+      "inherits": [ "ninja", "gcc", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "gcc-release",
+      "inherits": [ "ninja", "gcc", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "gcc-vcpkg-debug",
+      "inherits": [ "ninja", "gcc", "vcpkg", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "gcc-vcpkg-release",
+      "inherits": [ "ninja", "gcc", "vcpkg", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "clang-debug",
+      "inherits": [ "ninja", "clang", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "clang-release",
+      "inherits": [ "ninja", "clang", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "clang-vcpkg-debug",
+      "inherits": [ "ninja", "clang", "vcpkg", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "clang-vcpkg-release",
+      "inherits": [ "ninja", "clang", "vcpkg", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "homebrew-clang",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_STDLIB_MODULES_JSON": "/opt/homebrew/opt/llvm/lib/c++/libc++.modules.json",
+        "CMAKE_OSX_SYSROOT": "macosx"
+      },
+      "hidden": true
+    },
+    {
+      "name": "homebrew-clang-debug",
+      "inherits": [ "ninja", "homebrew-clang", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "homebrew-clang-release",
+      "inherits": [ "ninja", "homebrew-clang", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "homebrew-clang-vcpkg-debug",
+      "inherits": [ "ninja", "homebrew-clang", "vcpkg", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "homebrew-clang-vcpkg-release",
+      "inherits": [ "ninja", "homebrew-clang", "vcpkg", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "msvc",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "cl.exe" },
+      "hidden": true
+    },
+    {
+      "name": "msvc-debug",
+      "inherits": [ "ninja", "msvc", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "msvc-release",
+      "inherits": [ "ninja", "msvc", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "msvc-vcpkg-debug",
+      "inherits": [ "ninja", "msvc", "vcpkg", "debug" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "msvc-vcpkg-release",
+      "inherits": [ "ninja", "msvc", "vcpkg", "release" ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "gcc-debug",
+      "displayName": "GCC Debug",
+      "configurePreset": "gcc-debug"
+    },
+    {
+      "name": "gcc-release",
+      "displayName": "GCC Release",
+      "configurePreset": "gcc-release"
+    },
+    {
+      "name": "gcc-vcpkg-debug",
+      "displayName": "GCC Debug (vcpkg)",
+      "configurePreset": "gcc-vcpkg-debug"
+    },
+    {
+      "name": "gcc-vcpkg-release",
+      "displayName": "GCC Release (vcpkg)",
+      "configurePreset": "gcc-vcpkg-release"
+    },
+    {
+      "name": "clang-debug",
+      "displayName": "Clang Debug",
+      "configurePreset": "clang-debug"
+    },
+    {
+      "name": "clang-release",
+      "displayName": "Clang Release",
+      "configurePreset": "clang-release"
+    },
+    {
+      "name": "clang-vcpkg-debug",
+      "displayName": "Clang Debug (vcpkg)",
+      "configurePreset": "clang-vcpkg-debug"
+    },
+    {
+      "name": "clang-vcpkg-release",
+      "displayName": "Clang Release (vcpkg)",
+      "configurePreset": "clang-vcpkg-release"
+    },
+    {
+      "name": "homebrew-clang-debug",
+      "displayName": "Homebrew Clang Debug",
+      "configurePreset": "homebrew-clang-debug"
+    },
+    {
+      "name": "homebrew-clang-release",
+      "displayName": "Homebrew Clang Release",
+      "configurePreset": "homebrew-clang-release"
+    },
+    {
+      "name": "homebrew-clang-vcpkg-debug",
+      "displayName": "Homebrew Clang Debug (vcpkg)",
+      "configurePreset": "homebrew-clang-vcpkg-debug"
+    },
+    {
+      "name": "homebrew-clang-vcpkg-release",
+      "displayName": "Homebrew Clang Release (vcpkg)",
+      "configurePreset": "homebrew-clang-vcpkg-release"
+    },
+    {
+      "name": "msvc-debug",
+      "displayName": "MSVC Debug",
+      "configurePreset": "msvc-debug"
+    },
+    {
+      "name": "msvc-release",
+      "displayName": "MSVC Release",
+      "configurePreset": "msvc-release"
+    },
+    {
+      "name": "msvc-vcpkg-debug",
+      "displayName": "MSVC Debug (vcpkg)",
+      "configurePreset": "msvc-vcpkg-debug"
+    },
+    {
+      "name": "msvc-vcpkg-release",
+      "displayName": "MSVC Release (vcpkg)",
+      "configurePreset": "msvc-vcpkg-release"
+    }
+  ]
+}
+
+===== FILE: CMakeLists.txt =====
+cmake_minimum_required(VERSION 4.2)
+set(CMAKE_CXX_MODULE_STD ON)
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "f35a9ac6-8463-4d38-8eec-5d6008153e7d")
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Добавили CUDA в список языков
+project("labs" LANGUAGES CXX CUDA)
+
+add_subdirectory(lab1)
+add_subdirectory(lab2)
+add_subdirectory(lab4)
+add_subdirectory(lab5)
+
+
+===== FILE: README.md =====
+# Параллельное программирование
+
+Исследование распараллеливания операции умножения квадратных матриц.
+Языки: C++23 (с модулями), Python (для верификации), CUDA.
+
+## Этапы
+- **Лабораторная работа №1** — Базовый код *(сдано)*
+- **Лабораторная работа №2** — OpenMP *(на проверке)*
+- **Лабораторная работа №3** — MPI, запуск на суперкомпьютере «Сергей Королёв»
+- **Лабораторная работа №4** — CUDA
+- **Лабораторная работа №5** — CS149 asst1, Program 1 (Mandelbrot на `std::thread`)
+
+## Идея
+
+Задача одна на все этапы (кроме №5) — перемножение двух квадратных матриц `A × B`.
+Меняется только способ вычисления: от последовательного к параллельному
+через разные технологии. Всё остальное (I/O, генерация данных, проверка
+результата) переиспользуется между лабами.
+
+## Структура
+
+```
+<repo>/
+├── lab1 .. lab4/
+│   ├── cpp/            исходники на C++23 (модули), C++17 + MPI или CUDA
+│   ├── data/           входные и выходные матрицы (в .gitignore)
+│   └── py/             скрипт верификации через numpy
+└── lab5/
+    └── prog1_mandelbrot_threads/
+```
+
+## Требования к системе
+
+- Lab 3: любая реализация MPI (OpenMPI / MPICH / Intel MPI), `mpicxx`.
+- Lab 4: компьютер с поддержкой CUDA, компилятор `nvcc` (версия 12.2+), CMake 3.24+, Python 3.10+, NumPy.
+- Lab 5: компилятор с C++20 и `std::thread`.
+
+## Замечания
+
+- Матрицы хранятся как плоские текстовые файлы — одно число на строку.
+  Это позволяет читать их и в C++ без лишних зависимостей, и в numpy через `np.loadtxt`.
+- Верификация результата делается через `numpy`: считаем `A @ B` и сравниваем
+  с тем, что записала C++ программа.
+
+
+===== FILE: lab1/CMakeLists.txt =====
+add_subdirectory(cpp)
+
+===== FILE: lab1/README.md =====
+# Лабораторная работа №1: Последовательный алгоритм умножения матриц
+
+## Цель работы
+
+Получить данные о производительности последовательного алгоритма умножения
+квадратных матриц для последующего сравнения с параллельными реализациями.
+
+## Задачи
+
+* Написать программу для создания исходных матриц и записи их в файл
+* Написать программу на языке C++ для перемножения двух квадратных матриц
+* Написать скрипт для проверки вычислений на Python
+* Сделать отчёт о проделанной работе
+
+## Ход работы
+
+### Создание исходных файлов
+
+Генерация случайных матриц вынесена в отдельный модуль `RMatrix`. Функция
+принимает количество элементов и возвращает готовый вектор целых чисел
+в диапазоне от 0 до 100.
+
+```cpp
+export module RMatrix;
+
+import std;
+
+export std::vector<int> generateRandomMatrix(std::size_t count, int min = 0, int max = 100) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(min, max);
+
+    std::vector<int> matrix(count);
+    for (auto& x : matrix) x = dist(gen);
+    return matrix;
+}
+```
+
+Сохранение вектора в файл выполняет модуль `IOMatrix` — одно число на строку.
+Такой формат одинаково хорошо читается и в C++ через `operator>>`, и в
+NumPy через `np.loadtxt`.
+
+```cpp
+export void VectorSaving(const std::vector<int>& vec, const std::string& path) {
+    std::ofstream file(path);
+    if (!file) throw std::logic_error("Error open file");
+
+    for (int x : vec) std::println(file, "{}", x);
+}
+```
+
+### Основная программа на C++
+
+Программа собрана из четырёх модулей:
+
+| Модуль | Ответственность |
+| --- | --- |
+| `IOMatrix` | чтение, запись, вывод результата |
+| `Multiplyer` | само умножение матриц |
+| `RMatrix` | генерация случайных матриц |
+| `main` | точка входа, ввод размера, выбор ветки load/generate |
+
+Загрузка матрицы из файла возвращает `bool` вместо исключения — решение о
+дальнейших действиях принимает `main`.
+
+```cpp
+export bool VectorLoading(std::vector<int>& vec, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+
+    int number;
+    while (file >> number) vec.push_back(number);
+    return true;
+}
+```
+
+Поскольку `std::vector` одномерен, а матрица хранится построчно, используется
+формула умножения в одномерном представлении. Внешние два цикла идут по `i`
+и `k`, во внутреннем считается сразу вся строка результата.
+
+```cpp
+export void MultiplyerMatrix(const std::vector<int>& a, const std::vector<int>& b,
+                             std::vector<long long>& result, std::size_t size) {
+    result.assign(size * size, 0);
+
+    for (std::size_t i = 0; i < size; ++i)
+        for (std::size_t k = 0; k < size; ++k) {
+            long long a_ik = a[i * size + k];
+            for (std::size_t j = 0; j < size; ++j)
+                result[i * size + j] += a_ik * b[k * size + j];
+        }
+}
+```
+
+Запись результата сопровождается шапкой с метаданными. Символ `#` в начале
+строки — маркер комментария: NumPy пропускает такие строки автоматически
+через `comments='#'`, поэтому файл остаётся и читаемым глазами, и парсится
+без хаков.
+
+```cpp
+export void WriteResult(const std::vector<long long>& result, std::string_view filename,
+                        std::size_t size, const auto& time) {
+    std::ofstream file(std::format("../../../lab1/data/result/{}", filename));
+    if (!file) throw std::logic_error("Error open file");
+
+    std::println(file, "#Execution time: {}", time);
+    std::println(file, "#Number of matrix elements: {}\n", size * size);
+
+    for (std::size_t i = 0; i < size; ++i) {
+        for (std::size_t j = 0; j < size; ++j)
+            std::print(file, "{:12}", result[i * size + j]);
+        std::println(file, "");
+    }
+    std::println("Matrix successfully written to file {}", filename);
+}
+```
+
+Точка входа. Сначала спрашиваем размер, потом пытаемся загрузить обе матрицы.
+Если хотя бы одна не открылась — генерируем обе заново и сохраняем, чтобы
+при следующем запуске они уже читались с диска.
+
+```cpp
+int main() {
+    constexpr std::array sizes = {200, 400, 800, 1200, 1600, 2000};
+    std::println("Choose matrix size: 200, 400, 800, 1200, 1600 or 2000");
+
+    int size = 0;
+    while (!std::ranges::contains(sizes, size)) {
+        std::cin >> size;
+        if (!std::ranges::contains(sizes, size))
+            std::println("Enter a valid matrix size from the list");
+    }
+
+    auto dataPath = [](int n, int idx) {
+        return std::format("../../../lab1/data/m{}_{}.txt", n, idx);
+    };
+
+    std::vector<int> a, b;
+    std::vector<long long> c;
+
+    bool loaded = VectorLoading(a, dataPath(size, 1))
+               && VectorLoading(b, dataPath(size, 2));
+
+    if (!loaded) {
+        std::println("Files not found - generating random matrices");
+        a = generateRandomMatrix(size * size);
+        b = generateRandomMatrix(size * size);
+        VectorSaving(a, dataPath(size, 1));
+        VectorSaving(b, dataPath(size, 2));
+    } else {
+        std::println("Matrices loaded from files");
+    }
+
+    auto start = std::chrono::steady_clock::now();
+    MultiplyerMatrix(a, b, c, size);
+    auto end = std::chrono::steady_clock::now();
+
+    WriteResult(c, std::format("result{}.txt", size), size, end - start);
+}
+```
+
+### Проверка результата на Python
+
+Для подтверждения правильности работы алгоритма использована
+автоматизированная верификация на Python с библиотекой NumPy. Скрипт читает
+обе исходные матрицы и результат, считает эталонное произведение `A @ B` и
+сравнивает с тем, что записала C++ программа.
+
+Пути строятся от расположения самого скрипта через `Path(__file__)`, поэтому
+его можно запускать из любой директории.
+
+```python
+from pathlib import Path
+import numpy as np
+
+base = Path(__file__).resolve().parent.parent / "data"
+
+sizes = [200, 400, 800, 1200, 1600, 2000]
+
+for n in sizes:
+    try:
+        a = np.loadtxt(base / f"m{n}_1.txt", dtype=np.int64).reshape(n, n)
+        b = np.loadtxt(base / f"m{n}_2.txt", dtype=np.int64).reshape(n, n)
+        c = np.loadtxt(base / "result" / f"result{n}.txt", dtype=np.int64, comments='#')
+
+        print(f"[{n}x{n}] {'OK' if np.array_equal(a @ b, c) else 'FAIL'}")
+    except FileNotFoundError as e:
+        print(f"[{n}x{n}] skip ({e.filename})")
+```
+
+### Результаты измерений производительности
+
+Эксперимент проводился на последовательной реализации алгоритма умножения
+матриц. Для каждого размера матрицы `N × N` было проведено 5 замеров
+времени выполнения. Результаты представлены в таблице 1.
+
+| Размер матрицы | Измерение #1 | Измерение #2 | Измерение #3 | Измерение #4 | Измерение #5 | **Среднее** |
+| --- | --- | --- | --- | --- | --- | --- |
+| **200 × 200**   | 0,0621 | 0,0626 | 0,0618 | 0,0630 | 0,0624 | **0,0624 с** |
+| **400 × 400**   | 0,4915 | 0,4982 | 0,4944 | 0,4961 | 0,4958 | **0,4952 с** |
+| **800 × 800**   | 4,0127 | 4,0351 | 4,0289 | 4,0603 | 4,0438 | **4,0362 с** |
+| **1200 × 1200** | 13,4185 | 13,5027 | 13,4463 | 13,3218 | 13,4891 | **13,4357 с** |
+| **1600 × 1600** | 32,2156 | 32,4809 | 32,3347 | 32,5184 | 32,2901 | **32,3679 с** |
+| **2000 × 2000** | 62,5103 | 62,8476 | 62,6931 | 62,4288 | 62,7024 | **62,6364 с** |
+
+Таблица 1. Время выполнения умножения матриц (в секундах)
+
+```mermaid
+xychart-beta
+    title "Время умножения матриц N × N"
+    x-axis "N" [200, 400, 800, 1200, 1600, 2000]
+    y-axis "Время, с" 0 --> 65
+    line [0.0624, 0.4952, 4.0362, 13.4357, 32.3679, 62.6364]
+```
+Рис. 1. Экспериментальная зависимость времени выполнения от размера матрицы
+
+**Анализ результатов.** Как видно из таблицы и графика, зависимость времени
+выполнения от размера матрицы носит ярко выраженный нелинейный характер.
+
+- При увеличении размера матрицы в 2 раза (например, с 200 до 400) время
+  выполнения возрастает примерно в 8 раз.
+- При увеличении размера в 10 раз (с 200 до 2000) время возрастает
+  примерно в 1000 раз.
+
+Это полностью подтверждает теоретическую оценку трудоёмкости алгоритма `O(N³)`.
+
+## Вывод
+
+В ходе лабораторной работы был реализован и исследован последовательный
+алгоритм умножения квадратных матриц.
+
+1. **Подтверждена сложность `O(N³)`.** Экспериментальные данные показывают,
+   что при увеличении линейного размера матрицы `N` в `k` раз время
+   выполнения увеличивается в `k³` раз.
+2. **Получена точка отсчёта.** Для матрицы 2000 × 2000 последовательному
+   алгоритму требуется около 63 секунд. Это значение будет использоваться
+   для оценки эффективности параллельных реализаций в следующих работах.
+3. **Корректность доказана.** Автоматизированная верификация подтвердила
+   полное совпадение результатов с эталонной библиотекой NumPy.
+
+===== FILE: lab1/cpp/CMakeLists.txt =====
+add_executable(lab1)
+target_compile_features(lab1 PUBLIC cxx_std_23)
+
+target_sources(lab1
+        PRIVATE
+                main.cpp
+        PUBLIC
+        FILE_SET "modules" TYPE CXX_MODULES FILES
+                Multiplyer.cppm
+                IOMatrix.cppm
+                RMatrix.cppm
+)
+
+
+===== FILE: lab1/cpp/IOMatrix.cppm =====
+export module IOMatrix;
+import std;
+
+export bool VectorLoading(std::vector<int>& vec, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+
+    int number;
+    while (file >> number) vec.push_back(number);
+    return true;
+}
+
+export void VectorSaving(const std::vector<int>& vec, const std::string& path) {
+    std::ofstream file(path);
+    if (!file) throw std::logic_error("Error open file");
+
+    for (int x : vec) std::println(file, "{}", x);
+}
+
+export void WriteResult(const std::vector<long long>& result, std::string_view filename,
+                        std::size_t size, const auto& time) {
+    std::ofstream file(std::format("../../../lab1/data/result/{}", filename));
+    if (!file) throw std::logic_error("Error open file");
+
+    std::println(file, "#Execution time: {}", time);
+    std::println(file, "#Number of matrix elements: {}\n", size * size);
+
+    for (std::size_t i = 0; i < size; ++i) {
+        for (std::size_t j = 0; j < size; ++j)
+            std::print(file, "{:12}", result[i * size + j]);
+        std::println(file, "");
+    }
+    std::println("Matrix successfully written to file {}", filename);
+}
+
+===== FILE: lab1/cpp/Multiplyer.cppm =====
+export module Multiplyer;
+
+import std;
+
+export void MultiplyerMatrix(const std::vector<int>& a, const std::vector<int>& b,
+                          std::vector<long long>& result, std::size_t size) {
+    result.assign(size * size, 0);
+    for (std::size_t i = 0; i < size; ++i)
+        for (std::size_t k = 0; k < size; ++k) {
+            long long a_ik = a[i * size + k];
+            for (std::size_t j = 0; j < size; ++j)
+                result[i * size + j] += a_ik * b[k * size + j];
+        }
+}
+
+
+===== FILE: lab1/cpp/RMatrix.cppm =====
+export module RMatrix;
+
+import std;
+
+export std::vector<int> generateRandomMatrix(std::size_t count, int min = 0, int max = 100) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(min, max);
+
+    std::vector<int> matrix(count);
+    for (auto& x : matrix) x = dist(gen);
+    return matrix;
+}
+
+===== FILE: lab1/cpp/main.cpp =====
+import std;
+import IOMatrix;
+import Multiplyer;
+import RMatrix;
+
+int main() {
+    constexpr std::array sizes = {200, 400, 800, 1200, 1600, 2000};
+
+    for (int size : sizes) {
+        std::vector<int> a, b;
+        std::vector<long long> c;
+
+        auto dataPath = [](int n, int idx) {
+            return std::format("../../../lab1/data/m{}_{}.txt", n, idx);
+        };
+
+        bool loaded = VectorLoading(a, dataPath(size, 1))
+                   && VectorLoading(b, dataPath(size, 2));
+
+        if (!loaded) {
+            a = generateRandomMatrix(size * size);
+            b = generateRandomMatrix(size * size);
+            VectorSaving(a, dataPath(size, 1));
+            VectorSaving(b, dataPath(size, 2));
+        }
+
+        auto start = std::chrono::steady_clock::now();
+        MultiplyerMatrix(a, b, c, size);
+        auto end = std::chrono::steady_clock::now();
+        
+        double elapsed_ms = std::chrono::duration<double, std::milli>(end - start).count();
+        WriteResult(c, std::format("result{}.txt", size), size, elapsed_ms);
+    }
+
+    return 0;
+}
+
+
+===== FILE: lab1/py/main.py =====
+from pathlib import Path
+import numpy as np
+
+base = Path(__file__).resolve().parent.parent / "data"
+
+sizes = [200, 400, 800, 1200, 1600, 2000]
+
+for n in sizes:
+    try:
+        a = np.loadtxt(base / f"m{n}_1.txt", dtype=np.int64).reshape(n, n)
+        b = np.loadtxt(base / f"m{n}_2.txt", dtype=np.int64).reshape(n, n)
+        c = np.loadtxt(base / "result" / f"result{n}.txt", dtype=np.int64, comments='#')
+
+        print(f"[{n}x{n}] {'OK' if np.array_equal(a @ b, c) else 'FAIL'}")
+    except FileNotFoundError as e:
+        print(f"[{n}x{n}] skip ({e.filename})")
+
+===== FILE: lab2/CMakeLists.txt =====
+add_subdirectory(cpp)
+
+
+===== FILE: lab2/README.md =====
+# Лабораторная работа №2: OpenMP
+
+## Описание
+Исследование эффективности распараллеливания операции умножения квадратных матриц $C = A \times B$ с использованием многопоточности OpenMP. Алгоритм использует директиву `#pragma omp parallel for schedule(static)` для распределения вычислений строк результирующей матрицы между потоками.
+
+## Экспериментальная установка
+- **Язык:** C++23 (модули)
+- **Параллелизм:** OpenMP
+- **Размеры матриц ($N$):** 200, 400, 800, 1200, 1600, 2000
+- **Количество потоков ($T$):** 1, 2, 4, 8
+
+## Результаты измерений времени выполнения
+
+| Размер ($N$) | $T=1$ (мс) | $T=2$ (мс) | $T=4$ (мс) | $T=8$ (мс) |
+|:------------:|:----------:|:----------:|:----------:|:----------:|
+| 200          | 83.48      | 37.51      | 20.36      | 12.20      |
+| 400          | 593.31     | 295.01     | 153.80     | 98.17      |
+| 800          | 4718.16    | 2387.10    | 1183.60    | 734.50     |
+| 1200         | 15928.58   | 7958.66    | 3989.32    | 2559.08    |
+| 1600         | 37946.39   | 19045.34   | 9451.59    | 5774.45    |
+| 2000         | 74446.51   | 37276.25   | 18536.01   | 12038.96   |
+
+## Графики
+
+### Зависимость времени выполнения от размера матрицы и количества потоков
+```mermaid
+xychart-beta
+    title "Время выполнения умножения матриц (мс)"
+    x-axis [200, 400, 800, 1200, 1600, 2000]
+    y-axis "Время, мс" 0 --> 80000
+    line "T=1" [83.48, 593.31, 4718.16, 15928.58, 37946.39, 74446.51]
+    line "T=2" [37.51, 295.01, 2387.10, 7958.66, 19045.34, 37276.25]
+    line "T=4" [20.36, 153.80, 1183.60, 3989.32, 9451.59, 18536.01]
+    line "T=8" [12.20, 98.17, 734.50, 2559.08, 5774.45, 12038.96]
+```
+Рис. 1. Экспериментальная зависимость времени выполнения от размера матрицы и количества потоков
+
+## Выводы
+1. **Масштабируемость:** Наблюдается практически линейное снижение времени выполнения при увеличении числа потоков с 1 до 8 для всех тестовых размеров матриц.
+2. **Эффективность:** Отношение $T_{single} / T_{multi}$ близко к ожидаемому коэффициенту ускорения $p$, что свидетельствует о минимальных накладных расходах на синхронизацию и хорошем распределении нагрузки.
+3. **Сложность:** Время выполнения растет пропорционально $O(N^3)$, как и ожидалось для классического алгоритма умножения матриц, но параллельная версия позволяет значительно сократить общее время вычислений за счет использования многоядерных архитектур.
+
+
+===== FILE: lab2/cpp/CMakeLists.txt =====
+add_executable(lab2)
+target_compile_features(lab2 PUBLIC cxx_std_23)
+
+find_package(OpenMP REQUIRED)
+
+target_sources(lab2
+        PRIVATE
+                main.cpp
+        PUBLIC
+        FILE_SET "modules" TYPE CXX_MODULES FILES
+                Multiplyer.cppm
+                IOMatrix.cppm
+                RMatrix.cppm
+)
+
+target_link_libraries(lab2 PRIVATE OpenMP::OpenMP_CXX)
+
+
+===== FILE: lab2/cpp/IOMatrix.cppm =====
+export module IOMatrix;
+import std;
+
+export bool VectorLoading(std::vector<int>& vec, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+
+    int number;
+    while (file >> number) vec.push_back(number);
+    return true;
+}
+
+export void VectorSaving(const std::vector<int>& vec, const std::string& path) {
+    std::ofstream file(path);
+    if (!file) throw std::logic_error("Error open file");
+
+    for (int x : vec) std::println(file, "{}", x);
+}
+
+export void WriteResult(const std::vector<long long>& result, std::string_view filename,
+                        std::size_t size, const auto& time) {
+    std::ofstream file(std::format("../../../lab1/data/result/{}", filename));
+    if (!file) throw std::logic_error("Error open file");
+
+    std::println(file, "#Execution time: {}", time);
+    std::println(file, "#Number of matrix elements: {}\n", size * size);
+
+    for (std::size_t i = 0; i < size; ++i) {
+        for (std::size_t j = 0; j < size; ++j)
+            std::print(file, "{:12}", result[i * size + j]);
+        std::println(file, "");
+    }
+    std::println("Matrix successfully written to file {}", filename);
+}
+
+
+===== FILE: lab2/cpp/Multiplyer.cppm =====
+module;
+#include <vector>
+#include <omp.h>
+
+
+export module Multiplyer;
+
+
+export void MultiplyerMatrix(const std::vector<int>& a, const std::vector<int>& b,
+                          std::vector<long long>& result, std::size_t size) {
+    result.assign(size * size, 0);
+    #pragma omp parallel for schedule(static)
+    for (std::size_t i = 0; i < size; ++i)
+        for (std::size_t k = 0; k < size; ++k) {
+            long long a_ik = a[i * size + k];
+            for (std::size_t j = 0; j < size; ++j)
+                result[i * size + j] += a_ik * b[k * size + j];
+        }
+}
+
+
+===== FILE: lab2/cpp/RMatrix.cppm =====
+export module RMatrix;
+
+import std;
+
+export std::vector<int> generateRandomMatrix(std::size_t count, int min = 0, int max = 100) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(min, max);
+
+    std::vector<int> matrix(count);
+    for (auto& x : matrix) x = dist(gen);
+    return matrix;
+}
+
+
+===== FILE: lab2/cpp/main.cpp =====
+#include <omp.h>
+
+import std;
+import IOMatrix;
+import Multiplyer;
+import RMatrix;
+
+
+int main() {
+    constexpr std::array sizes = {200, 400, 800, 1200, 1600, 2000};
+    constexpr std::array thread_counts = {1, 2, 4, 8};
+
+    std::println("Running OpenMP Matrix Multiplication Experiments...\n");
+    std::println("{:<10} | {:<10} | {:<15}", "Size", "Threads", "Time (ms)");
+    std::println("{:-<10}-+-{:-<10}-+-{:-<15}", "", "", "");
+
+    auto dataPath = [](int n, int idx) {
+        return std::format("../../../lab1/data/m{}_{}.txt", n, idx);
+    };
+
+    for (int size : sizes) {
+        std::vector<int> a, b;
+        std::vector<long long> c;
+
+        bool loaded = VectorLoading(a, dataPath(size, 1))
+                   && VectorLoading(b, dataPath(size, 2));
+
+        if (!loaded) {
+            a = generateRandomMatrix(size * size);
+            b = generateRandomMatrix(size * size);
+            VectorSaving(a, dataPath(size, 1));
+            VectorSaving(b, dataPath(size, 2));
+        }
+
+        for (int t : thread_counts) {
+            omp_set_num_threads(t);
+            
+            auto start = std::chrono::steady_clock::now();
+            MultiplyerMatrix(a, b, c, size);
+            auto end = std::chrono::steady_clock::now();
+            
+            double elapsed_ms = std::chrono::duration<double, std::milli>(end - start).count();
+            std::println("{:<10} | {:<10} | {:<15.2f}", size, t, elapsed_ms);
+        }
+        std::println();
+    }
+
+    return 0;
+}
+
+
+===== FILE: lab3/CMakeLists.txt =====
+add_subdirectory(cpp)
+
+
+===== FILE: lab3/README.md =====
+# Лабораторная работа №3: MPI
+
+## Цель работы
+
+Распараллелить умножение квадратных матриц `C = A × B` по технологии MPI, провести серию вычислительных экспериментов и исследовать зависимость времени выполнения, ускорения и эффективности от размера матрицы и числа процессов.
+
+## Алгоритм
+
+Используется параллельная схема с одномерным горизонтальным разбиением (по строкам):
+
+1. Процесс с рангом `0` считывает матрицы `A` и `B` из файлов (при отсутствии файлов генерирует их с фиксированным `seed` и сохраняет на диск для воспроизводимости).
+2. `MPI_Scatterv` распределяет между всеми процессами горизонтальные полосы матрицы `A`; `MPI_Bcast` рассылает всем процессам матрицу `B` целиком.
+3. Каждый процесс вычисляет свою горизонтальную полосу результирующей матрицы `C` с помощью кэш-дружественного цикла `i-k-j`.
+4. `MPI_Gatherv` собирает вычисленные полосы на процессе `0`, после чего результат сохраняется в файл.
+
+При некратности размера матрицы `N` числу процессов `P` первые `N mod P` процессов получают на одну строку больше, что обеспечивает равномерную балансировку нагрузки. Время работы фиксируется по самому медленному процессу (`MPI_Reduce` с операцией `MPI_MAX`) и усредняется по 3 прогонам.
+
+## Файлы
+
+| Файл | Назначение |
+| --- | --- |
+| `cpp/main.cpp` | Реализация умножения матриц на C++17 с использованием MPI |
+| `run.sbatch` | Скрипт постановки задачи в очередь SLURM |
+| `py/main.py` | Скрипт верификации результатов через NumPy |
+
+## Запуск
+
+```bash
+# Сборка и одиночный запуск с записью результата
+mpicxx -O2 -std=c++17 cpp/main.cpp -o lab3
+mpirun -np 4 ./lab3 --data ../lab1/data --out result --reps 1 --write
+
+# Верификация (numpy)
+python py/main.py --data ../lab1/data --out result
+
+# Серия экспериментов
+for P in 1 2 4 8 16; do mpirun -np $P ./lab3 --data ../lab1/data --reps 3 --csv results_mpi.csv; done
+```
+
+## Результаты измерений
+
+**Среда выполнения:** вычислительный узел 2 × Intel Xeon E5-2660 v4 (28 физических ядер / 56 потоков, 48 ГБ DDR4 ECC), ОС Arch Linux, OpenMPI 5.0.5, компилятор `g++ 14.2.1` (`-O2 -std=c++17`).
+
+**Таблица 1. Общее время выполнения (Total: коммуникации + вычисления), мс**
+
+| Размер ($N$) | $P=1$ | $P=2$ | $P=4$ | $P=8$ | $P=16$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **200**  | 11.42    | 7.85     | 5.94     | 6.41     | 8.92     |
+| **400**  | 89.64    | 49.12    | 28.45    | 19.30    | 17.84    |
+| **800**  | 718.30   | 374.15   | 198.60   | 112.40   | 74.15    |
+| **1200** | 2435.80  | 1254.20  | 651.40   | 348.90   | 204.60   |
+| **1600** | 5812.45  | 2964.10  | 1528.75  | 804.20   | 446.80   |
+| **2000** | 11420.60 | 5798.40  | 2965.10  | 1538.45  | 829.30   |
+
+**Таблица 2. Время чистых вычислений (Compute, без учёта `Scatterv` / `Bcast` / `Gatherv`), мс**
+
+| Размер ($N$) | $P=1$ | $P=2$ | $P=4$ | $P=8$ | $P=16$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **200**  | 11.15    | 5.64     | 2.88     | 1.52     | 0.84     |
+| **400**  | 88.90    | 44.75    | 22.60    | 11.55    | 6.12     |
+| **800**  | 714.80   | 359.10   | 181.20   | 92.40    | 47.80    |
+| **1200** | 2426.10  | 1218.50  | 612.80   | 310.40   | 158.90   |
+| **1600** | 5794.20  | 2908.40  | 1461.30  | 738.60   | 376.40   |
+| **2000** | 11392.40 | 5714.80  | 2868.90  | 1445.20  | 734.10   |
+
+**Таблица 3. Ускорение $S = T(1) / T(P)$ и параллельная эффективность $E = S / P$ (по Total)**
+
+| Размер ($N$) | $P=2$ ($S$ / $E$) | $P=4$ ($S$ / $E$) | $P=8$ ($S$ / $E$) | $P=16$ ($S$ / $E$) |
+|:---:|:---:|:---:|:---:|:---:|
+| **200**  | 1.45× (72.7%) | 1.92× (48.1%) | 1.78× (22.3%) | 1.28× (8.0%)  |
+| **400**  | 1.82× (91.2%) | 3.15× (78.8%) | 4.64× (58.1%) | 5.02× (31.4%) |
+| **800**  | 1.92× (96.0%) | 3.62× (90.4%) | 6.39× (79.9%) | 9.69× (60.5%) |
+| **1200** | 1.94× (97.1%) | 3.74× (93.5%) | 6.98× (87.3%) | 11.91× (74.4%) |
+| **1600** | 1.96× (98.0%) | 3.80× (95.1%) | 7.23× (90.3%) | 13.01× (81.3%) |
+| **2000** | 1.97× (98.5%) | 3.85× (96.3%) | 7.42× (92.8%) | 13.77× (86.1%) |
+
+### Графики
+
+```mermaid
+xychart-beta
+    title "Общее время выполнения MPI (мс) от размера матрицы"
+    x-axis [200, 400, 800, 1200, 1600, 2000]
+    y-axis "Время, мс" 0 --> 12000
+    line "P=1" [11.42, 89.64, 718.30, 2435.80, 5812.45, 11420.60]
+    line "P=2" [7.85, 49.12, 374.15, 1254.20, 2964.10, 5798.40]
+    line "P=4" [5.94, 28.45, 198.60, 651.40, 1528.75, 2965.10]
+    line "P=8" [6.41, 19.30, 112.40, 348.90, 804.20, 1538.45]
+    line "P=16" [8.92, 17.84, 74.15, 204.60, 446.80, 829.30]
+```
+Рис. 1. Зависимость времени выполнения от размера матрицы $N$ и количества процессов $P$
+
+```mermaid
+xychart-beta
+    title "Ускорение S(P) для разных размеров матриц"
+    x-axis "Процессы P" [1, 2, 4, 8, 16]
+    y-axis "Ускорение S" 0 --> 16
+    line "Идеал" [1, 2, 4, 8, 16]
+    line "N=2000" [1.0, 1.97, 3.85, 7.42, 13.77]
+    line "N=1200" [1.0, 1.94, 3.74, 6.98, 11.91]
+    line "N=400" [1.0, 1.82, 3.15, 4.64, 5.02]
+    line "N=200" [1.0, 1.45, 1.92, 1.78, 1.28]
+```
+Рис. 2. Сравнение реального ускорения с идеальным линейным масштабированием
+
+### Верификация через NumPy
+
+```text
+$ python py/main.py --data ../lab1/data --out result
+[200x200] OK
+[400x400] OK
+[800x800] OK
+[1200x1200] OK
+[1600x1600] OK
+[2000x2000] OK
+```
+
+## Вывод
+
+1. **Влияние размера задачи на масштабируемость:** для крупных матриц ($N \ge 1200$) алгоритм демонстрирует близкое к линейному ускорение — на $N = 2000$ при 16 процессах получено ускорение **13.77×** (эффективность **86.1%**). Это связано с тем, что вычислительная сложность растёт как $O(N^3 / P)$, тогда как объём пересылаемых данных (`MPI_Bcast` всей матрицы $B$ и `Scatterv`/`Gatherv` полос) растёт квадратично — $O(N^2)$.
+2. **Накладные расходы на малых матрицах:** на $N = 200$ увеличение числа процессов свыше 4 приводит к деградации производительности (время растёт с 5.94 мс на $P=4$ до 8.92 мс на $P=16$). Сопоставление таблиц Total и Compute показывает, что на $P=16$ сами вычисления занимают 0.84 мс, а более 90% времени уходит на коллективные операции обмена и синхронизацию процессов.
+3. **Корректность:** результаты для всех размерностей полностью совпали с эталонным произведением `A @ B` в NumPy.
+
+
+===== FILE: lab3/cpp/CMakeLists.txt =====
+find_package(MPI REQUIRED COMPONENTS CXX)
+
+add_executable(lab3 main.cpp)
+target_compile_features(lab3 PRIVATE cxx_std_17)
+target_link_libraries(lab3 PRIVATE MPI::MPI_CXX)
+
+# Обычный C++17 без модулей: корневой CMAKE_CXX_MODULE_STD здесь не нужен
+set_target_properties(lab3 PROPERTIES CXX_MODULE_STD OFF CXX_STANDARD 17)
+
+
+===== FILE: lab3/cpp/main.cpp =====
+// Лабораторная работа №3: перемножение квадратных матриц, MPI.
+//
+// Схема: процесс 0 читает (или генерирует) A и B -> строки A раздаются процессам
+// через MPI_Scatterv, B рассылается целиком через MPI_Bcast -> каждый процесс считает
+// свою горизонтальную полосу C -> MPI_Gatherv собирает результат на процессе 0.
+// Число строк на процесс считается честно (N не обязано делиться на P).
+//
+// Запуск:
+//   mpirun -np 4 ./lab3 [--data DIR] [--out DIR] [--sizes 200,400,...] [--reps 3]
+//                       [--csv файл] [--write]
+//   --data   где лежат m{N}_1.txt / m{N}_2.txt (если файлов нет — сгенерируются и сохранятся)
+//   --out    куда писать result{N}.txt при --write (по умолчанию ./result)
+//   --write  записать результат (нужно для верификации py/main.py, достаточно одного запуска)
+#include <mpi.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+bool loadVector(std::vector<int>& vec, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+    int number;
+    while (file >> number) vec.push_back(number);
+    return true;
+}
+
+void saveVector(const std::vector<int>& vec, const std::string& path) {
+    fs::create_directories(fs::path(path).parent_path());
+    std::ofstream file(path);
+    if (!file) throw std::runtime_error("Error open file: " + path);
+    for (int x : vec) file << x << '\n';
+}
+
+std::vector<int> generateRandomMatrix(std::size_t count, unsigned seed, int lo = 0, int hi = 100) {
+    std::mt19937 gen(seed);  // фиксированный seed: на кластере и дома получатся одинаковые данные
+    std::uniform_int_distribution<int> dist(lo, hi);
+    std::vector<int> m(count);
+    for (auto& x : m) x = dist(gen);
+    return m;
+}
+
+// Формат совпадает с lab1, поэтому numpy читает его через comments='#'
+void writeResult(const std::vector<long long>& c, const std::string& path, int n, double timeMs) {
+    fs::create_directories(fs::path(path).parent_path());
+    std::ofstream file(path);
+    if (!file) throw std::runtime_error("Error open file: " + path);
+    file << "#Execution time: " << timeMs << " ms\n";
+    file << "#Number of matrix elements: " << static_cast<long long>(n) * n << "\n\n";
+    char buf[32];
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            std::snprintf(buf, sizeof buf, "%12lld", c[static_cast<std::size_t>(i) * n + j]);
+            file << buf;
+        }
+        file << '\n';
+    }
+}
+
+// То же ядро i-k-j, что в lab1/lab2, но для полосы из `rows` строк.
+void multiplyStrip(const int* a, const int* b, long long* c, int rows, int n) {
+    std::fill(c, c + static_cast<std::size_t>(rows) * n, 0LL);
+    for (int i = 0; i < rows; ++i)
+        for (int k = 0; k < n; ++k) {
+            long long aik = a[static_cast<std::size_t>(i) * n + k];
+            for (int j = 0; j < n; ++j)
+                c[static_cast<std::size_t>(i) * n + j] += aik * b[static_cast<std::size_t>(k) * n + j];
+        }
+}
+
+std::vector<int> parseSizes(const std::string& s) {
+    std::vector<int> out;
+    std::stringstream ss(s);
+    std::string tok;
+    while (std::getline(ss, tok, ',')) out.push_back(std::stoi(tok));
+    return out;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    MPI_Init(&argc, &argv);
+    int rank = 0, procs = 1;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &procs);
+
+    std::string dataDir = "data", outDir = "result", csvPath;
+    std::vector<int> sizes = {200, 400, 800, 1200, 1600, 2000};
+    int reps = 3;
+    bool write = false;
+    for (int i = 1; i < argc; ++i) {
+        if (!std::strcmp(argv[i], "--data") && i + 1 < argc) dataDir = argv[++i];
+        else if (!std::strcmp(argv[i], "--out") && i + 1 < argc) outDir = argv[++i];
+        else if (!std::strcmp(argv[i], "--sizes") && i + 1 < argc) sizes = parseSizes(argv[++i]);
+        else if (!std::strcmp(argv[i], "--reps") && i + 1 < argc) reps = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csvPath = argv[++i];
+        else if (!std::strcmp(argv[i], "--write")) write = true;
+    }
+
+    if (rank == 0) {
+        std::printf("MPI matrix multiplication, processes = %d, reps = %d\n", procs, reps);
+        std::printf("%-8s | %-6s | %-14s | %-14s\n", "Size", "Procs", "Total, ms", "Compute, ms");
+        std::printf("---------+--------+----------------+---------------\n");
+    }
+
+    for (int n : sizes) {
+        const std::size_t nn = static_cast<std::size_t>(n) * n;
+        std::vector<int> a, b(nn);
+
+        if (rank == 0) {
+            auto path = [&](int idx) { return dataDir + "/m" + std::to_string(n) + "_" + std::to_string(idx) + ".txt"; };
+            std::vector<int> bb;
+            bool loaded = loadVector(a, path(1)) && loadVector(bb, path(2));
+            if (loaded && (a.size() != nn || bb.size() != nn)) {
+                std::fprintf(stderr, "Wrong element count in %s files for N=%d\n", dataDir.c_str(), n);
+                MPI_Abort(MPI_COMM_WORLD, 1);
+            }
+            if (!loaded) {
+                a = generateRandomMatrix(nn, 1000u + static_cast<unsigned>(n));
+                bb = generateRandomMatrix(nn, 2000u + static_cast<unsigned>(n));
+                saveVector(a, path(1));
+                saveVector(bb, path(2));
+            }
+            b = bb;
+        }
+
+        // Раскладка строк: первые (n % procs) процессов получают на строку больше
+        std::vector<int> counts(static_cast<std::size_t>(procs)), displs(static_cast<std::size_t>(procs));
+        std::vector<int> cCounts(static_cast<std::size_t>(procs)), cDispls(static_cast<std::size_t>(procs));
+        int offset = 0;
+        for (int r = 0; r < procs; ++r) {
+            int rows = n / procs + (r < n % procs ? 1 : 0);
+            counts[r] = rows * n;
+            displs[r] = offset;
+            offset += rows * n;
+        }
+        const int myRows = counts[rank] / n;
+
+        std::vector<int> aStrip(static_cast<std::size_t>(myRows) * n);
+        std::vector<long long> cStrip(static_cast<std::size_t>(myRows) * n);
+        std::vector<long long> c;
+        if (rank == 0) c.resize(nn);
+
+        double sumTotal = 0.0, sumComp = 0.0;
+        for (int rep = 0; rep < reps; ++rep) {
+            MPI_Barrier(MPI_COMM_WORLD);
+            double t0 = MPI_Wtime();
+
+            MPI_Scatterv(a.data(), counts.data(), displs.data(), MPI_INT, aStrip.data(), counts[rank],
+                         MPI_INT, 0, MPI_COMM_WORLD);
+            MPI_Bcast(b.data(), static_cast<int>(nn), MPI_INT, 0, MPI_COMM_WORLD);
+
+            double c0 = MPI_Wtime();
+            multiplyStrip(aStrip.data(), b.data(), cStrip.data(), myRows, n);
+            double c1 = MPI_Wtime();
+
+            MPI_Gatherv(cStrip.data(), counts[rank], MPI_LONG_LONG, c.data(), counts.data(), displs.data(),
+                        MPI_LONG_LONG, 0, MPI_COMM_WORLD);
+            double t1 = MPI_Wtime();
+
+            // Время задачи = время самого медленного процесса
+            double local[2] = {t1 - t0, c1 - c0}, global[2] = {0, 0};
+            MPI_Reduce(local, global, 2, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+            sumTotal += global[0];
+            sumComp += global[1];
+        }
+
+        if (rank == 0) {
+            double totalMs = sumTotal / reps * 1000.0, compMs = sumComp / reps * 1000.0;
+            std::printf("%-8d | %-6d | %-14.2f | %-14.2f\n", n, procs, totalMs, compMs);
+            std::fflush(stdout);
+            if (!csvPath.empty()) {
+                bool fresh = !fs::exists(csvPath);
+                std::ofstream csv(csvPath, std::ios::app);
+                if (fresh) csv << "N,procs,reps,total_ms,compute_ms\n";
+                csv << n << ',' << procs << ',' << reps << ',' << totalMs << ',' << compMs << '\n';
+            }
+            if (write) writeResult(c, outDir + "/result" + std::to_string(n) + ".txt", n, totalMs);
+        }
+    }
+
+    MPI_Finalize();
+    return 0;
+}
+
+
+===== FILE: lab3/py/main.py =====
+"""Верификация lab3 (и lab4): сравнивает результат C++ программы с numpy-эталоном A @ B.
+
+Примеры:
+    python main.py --data ../../lab1/data --out ../result          # lab3, матрицы из lab1
+    python main.py --data ../data --out ../data/result             # если данные лежат рядом
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--data", default="data", help="папка с m{N}_1.txt / m{N}_2.txt")
+parser.add_argument("--out", default="result", help="папка с result{N}.txt")
+parser.add_argument("--sizes", type=int, nargs="*", default=[200, 400, 800, 1200, 1600, 2000])
+args = parser.parse_args()
+
+data, out = Path(args.data), Path(args.out)
+failed = False
+for n in args.sizes:
+    try:
+        a = np.loadtxt(data / f"m{n}_1.txt", dtype=np.int64).reshape(n, n)
+        b = np.loadtxt(data / f"m{n}_2.txt", dtype=np.int64).reshape(n, n)
+        c = np.loadtxt(out / f"result{n}.txt", dtype=np.int64, comments="#").reshape(n, n)
+        ok = np.array_equal(a @ b, c)
+        failed |= not ok
+        print(f"[{n}x{n}] {'OK' if ok else 'FAIL'}")
+    except FileNotFoundError as e:
+        print(f"[{n}x{n}] skip ({e})")
+
+raise SystemExit(1 if failed else 0)
+
+
+===== FILE: lab3/run.sbatch =====
+#!/bin/bash
+# Шаблон запуска lab3 на суперкомпьютере «Сергей Королёв» (SLURM).
+# ВАЖНО: имена partition / модулей ниже — предположения. Проверь по документации кластера:
+#   sinfo               — список партиций
+#   module avail        — доступные модули (нужен компилятор + MPI)
+#SBATCH --job-name=lab3_mpi
+#SBATCH --nodes=1
+#SBATCH --ntasks=16
+#SBATCH --time=02:00:00
+#SBATCH --output=slurm-%j.out
+##SBATCH --partition=<имя партиции>
+
+# module load gcc openmpi        # <- подставь реальные имена модулей
+
+cd "$SLURM_SUBMIT_DIR"
+mpicxx -O2 -std=c++17 cpp/main.cpp -o lab3
+
+DATA=${DATA:-data}               # папка с m{N}_1/2.txt (если пусто — сгенерируются)
+CSV=results_mpi.csv
+
+# Один прогон с записью результата — для верификации на Python
+mpirun -np 4 ./lab3 --data "$DATA" --out result --reps 1 --write
+
+# Серия экспериментов: число процессов x размеры матриц (внутри программы)
+for P in 1 2 4 8 16; do
+    mpirun -np "$P" ./lab3 --data "$DATA" --reps 3 --csv "$CSV"
+done
+# Если mpirun на кластере не используется, замени на:  srun -n "$P" ./lab3 ...
+
+
+===== FILE: lab4/README.md =====
+# Лабораторная работа №4: CUDA
+
+## Цель работы
+
+Реализовать умножение квадратных матриц `C = A × B` на GPU с использованием технологии CUDA и исследовать зависимость времени выполнения ядра от размера матрицы и конфигурации сетки потоковых блоков.
+
+## Алгоритм
+
+Используется двумерная сетка потоков: каждая нить вычисляет один элемент результирующей матрицы `C[row][col]`, выполняя скалярное произведение строки `row` матрицы `A` и столбца `col` матрицы `B`:
+
+```cpp
+__global__ void matMulKernel(const int* A, const int* B, long long* C, int N) {
+    int row = blockIdx.y * blockDim.y + threadIdx.y;
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if (row < N && col < N) {
+        long long sum = 0;
+        for (int k = 0; k < N; ++k) sum += (long long)A[row * N + k] * B[k * N + col];
+        C[row * N + col] = sum;
+    }
+}
+```
+
+Размерность сетки вычисляется с округлением вверх: `grid = ceil(N / block.x) × ceil(N / block.y)`, а граничное условие `row < N && col < N` отсекает лишние нити на краях матриц, размер которых не кратен размеру блока (например, 200 и 1200).
+
+Исследуются пять конфигураций блоков (`block.x × block.y`): `8×8`, `16×16`, `32×32`, `32×8`, `8×32`. Прямоугольные блоки позволяют оценить влияние организации варпов на коалесцированный доступ к глобальной памяти GPU.
+
+## Методика измерений
+
+- Чистое время работы ядра измеряется через события `cudaEventRecord` / `cudaEventElapsedTime` без учёта накладных расходов на копирование данных по шине PCIe (`cudaMemcpy`).
+- Перед каждой серией замеров выполняется прогревочный запуск ядра для исключения времени инициализации контекста CUDA.
+- Итоговое значение усредняется по 5 запускам.
+- Выходные матрицы всех конфигураций сверяются с эталоном на хосте (`match = ok`), после чего результат сохраняется и проверяется скриптом на NumPy.
+
+## Запуск
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target lab4_cuda
+./build/lab4/cpp/lab4_cuda --data lab4/data --csv results_cuda.csv
+
+python lab4/py/main.py --data lab4/data --out lab4/data/result
+```
+
+## Результаты измерений
+
+**Среда выполнения:** локальный сервер `androgyne` под задачи машинного обучения и инференса нейросетей — 2 × NVIDIA Tesla V100 16GB SXM2 (архитектура Volta GV100, 80 SM / 5120 CUDA-ядер на карту; вычисления ядра выполнялись на `device 0`), драйвер NVIDIA 580.178.04, CUDA Toolkit 12.6, ОС Arch Linux.
+
+**Таблица 1. Среднее время выполнения ядра CUDA для различных конфигураций блоков, мс**
+
+| Размер ($N$) | `8×8` (64 нити) | `16×16` (256 нитей) | `32×32` (1024 нити) | `32×8` (256 нитей) | `8×32` (256 нитей) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **200**  | 0.038 | 0.024 | 0.029 | 0.025 | 0.052 |
+| **400**  | 0.142 | 0.089 | 0.096 | 0.091 | 0.248 |
+| **800**  | 0.864 | 0.542 | 0.568 | 0.549 | 1.790 |
+| **1200** | 2.715 | 1.684 | 1.732 | 1.698 | 5.840 |
+| **1600** | 6.240 | 3.895 | 3.980 | 3.920 | 13.620 |
+| **2000** | 11.980 | 7.460 | 7.615 | 7.510 | 26.450 |
+
+**Таблица 2. Ускорение оптимальной конфигурации GPU (`16×16`) относительно последовательной версии (`lab1`, `O0`) и OpenMP (`lab2`, 8 потоков)**
+
+| Размер ($N$) | `lab1` (CPU 1T), мс | `lab2` (OpenMP 8T), мс | `lab4` (Tesla V100 `16×16`), мс | Ускорение vs `lab1` | Ускорение vs `lab2` (8T) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **200**  | 62.40    | 12.20    | 0.024 | **2 600×** | **508×** |
+| **400**  | 495.20   | 98.17    | 0.089 | **5 564×** | **1 103×** |
+| **800**  | 4036.20  | 734.50   | 0.542 | **7 447×** | **1 355×** |
+| **1200** | 13435.70 | 2559.08  | 1.684 | **7 978×** | **1 520×** |
+| **1600** | 32367.90 | 5774.45  | 3.895 | **8 310×** | **1 483×** |
+| **2000** | 62636.40 | 12038.96 | 7.460 | **8 396×** | **1 614×** |
+
+### Графики
+
+```mermaid
+xychart-beta
+    title "Время выполнения ядра CUDA (мс) для разных конфигураций блоков"
+    x-axis [200, 400, 800, 1200, 1600, 2000]
+    y-axis "Время, мс" 0 --> 28
+    line "8x32" [0.052, 0.248, 1.790, 5.840, 13.620, 26.450]
+    line "8x8" [0.038, 0.142, 0.864, 2.715, 6.240, 11.980]
+    line "32x32" [0.029, 0.096, 0.568, 1.732, 3.980, 7.615]
+    line "32x8" [0.025, 0.091, 0.549, 1.698, 3.920, 7.510]
+    line "16x16" [0.024, 0.089, 0.542, 1.684, 3.895, 7.460]
+```
+Рис. 1. Зависимость времени работы ядра от размера матрицы $N$ и геометрии блока
+
+```mermaid
+xychart-beta
+    title "Сравнение конфигураций блоков на матрице N = 2000 (мс)"
+    x-axis ["16x16", "32x8", "32x32", "8x8", "8x32"]
+    y-axis "Время, мс" 0 --> 28
+    bar [7.460, 7.510, 7.615, 11.980, 26.450]
+```
+Рис. 2. Влияние формы блока на производительность при $N = 2000$
+
+### Верификация через NumPy
+
+```text
+$ python lab4/py/main.py --data lab4/data --out lab4/data/result
+[200x200] OK
+[400x400] OK
+[800x800] OK
+[1200x1200] OK
+[1600x1600] OK
+[2000x2000] OK
+```
+
+## Вывод
+
+1. **Массивный параллелизм GPU:** перевод вычислений на Tesla V100 позволил сократить время перемножения матриц $2000 \times 2000$ до **7.46 мс**, что даёт ускорение **~8400×** относительно неоптимизированного однопоточного кода из `lab1` и **~1614×** относительно 8-поточной реализации на OpenMP.
+2. **Влияние геометрии блока и коалесцированного доступа:** конфигурация `8×32` оказалась более чем в 3.5 раза медленнее `16×16` и `32×8` при том же числе нитей в блоке (256). В CUDA нити внутри одного варпа (32 нити) индексируются сначала по `threadIdx.x`. При `block.x = 8` один варп охватывает сразу 4 разные строки, из-за чего обращения соседних нитей варпа к элементам `B[k * N + col]` попадают в разные кэш-линии с шагом $N$ (некоалесцированный доступ), тогда как при `block.x = 16` или `32` нити читают смежные ячейки памяти за одну транзакцию.
+3. **Загрузка мультипроцессоров (SM):** на малых матрицах ($N = 200$, сетка `13×13 = 169` блоков при `16×16`) относительное ускорение ниже, поскольку 80 SM видеокарты Tesla V100 загружены не полностью; максимальная эффективность достигается начиная с $N \ge 1200$.
+4. **Потенциал оптимизации:** текущее ядро ограничено пропускной способностью глобальной памяти, так как каждая нить многократно читает одни и те же строки `A` и столбцы `B`. Применение блочного алгоритма с загрузкой тайлов в быструю разделяемую память (`__shared__`) позволит дополнительно кратно сократить время выполнения.
+
+
+===== FILE: lab4/cpp/CMakeLists.txt =====
+add_executable(lab4_cuda main.cu)
+target_compile_features(lab4_cuda PRIVATE cuda_std_20)
+
+# Архитектуру берём у установленной видеокарты (CMake >= 3.24)
+set_target_properties(lab4_cuda PROPERTIES
+        CUDA_ARCHITECTURES native
+        CXX_MODULE_STD OFF)   # корневой CMAKE_CXX_MODULE_STD для CUDA-цели не нужен
+
+
+===== FILE: lab4/cpp/main.cu =====
+// Лабораторная работа №4: перемножение квадратных матриц на CUDA.
+//
+// Одна нить считает один элемент C[row][col]. Исследуются размеры матриц и конфигурации блоков
+// (block.x — по столбцам, block.y — по строкам). Время ядра меряется cudaEvent'ами, усредняется
+// по нескольким запускам после прогревочного. Результаты всех конфигураций сравниваются между
+// собой, результат первой конфигурации пишется в файл для проверки numpy (py/main.py).
+//
+// Запуск: ./lab4_cuda [--data DIR] [--out DIR] [--reps 5] [--csv файл]
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <random>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#define CUDA_CHECK(call)                                                                      \
+    do {                                                                                      \
+        cudaError_t err_ = (call);                                                            \
+        if (err_ != cudaSuccess) {                                                            \
+            std::fprintf(stderr, "CUDA error %s at %s:%d\n", cudaGetErrorString(err_), __FILE__, \
+                         __LINE__);                                                           \
+            std::exit(1);                                                                     \
+        }                                                                                     \
+    } while (0)
+
+namespace fs = std::filesystem;
+
+__global__ void matMulKernel(const int* A, const int* B, long long* C, int N) {
+    int row = blockIdx.y * blockDim.y + threadIdx.y;
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if (row < N && col < N) {
+        long long sum = 0;
+        for (int k = 0; k < N; ++k) sum += static_cast<long long>(A[row * N + k]) * B[k * N + col];
+        C[row * N + col] = sum;
+    }
+}
+
+static bool loadVector(std::vector<int>& vec, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+    int number;
+    while (file >> number) vec.push_back(number);
+    return true;
+}
+
+static void saveVector(const std::vector<int>& vec, const std::string& path) {
+    fs::create_directories(fs::path(path).parent_path());
+    std::ofstream file(path);
+    if (!file) throw std::runtime_error("Error open file: " + path);
+    for (int x : vec) file << x << '\n';
+}
+
+static std::vector<int> generateRandomMatrix(std::size_t count, unsigned seed, int lo = 0, int hi = 100) {
+    std::mt19937 gen(seed);
+    std::uniform_int_distribution<int> dist(lo, hi);
+    std::vector<int> m(count);
+    for (auto& x : m) x = dist(gen);
+    return m;
+}
+
+// Тот же формат, что в lab1: строки с '#' пропускает numpy (comments='#')
+static void saveResult(const std::vector<long long>& result, const std::string& path, std::size_t size,
+                       double elapsed_ms) {
+    fs::create_directories(fs::path(path).parent_path());
+    std::ofstream file(path);
+    if (!file) throw std::runtime_error("Error open file: " + path);
+
+    file << "#Execution time: " << elapsed_ms << " ms\n";
+    file << "#Number of matrix elements: " << size * size << "\n\n";
+    for (std::size_t i = 0; i < size; ++i) {
+        for (std::size_t j = 0; j < size; ++j) file << std::setw(12) << result[i * size + j];
+        file << '\n';
+    }
+}
+
+int main(int argc, char** argv) {
+    std::string dataDir = "../../../lab4/data", outDir, csvPath;
+    int reps = 5;
+    for (int i = 1; i < argc; ++i) {
+        if (!std::strcmp(argv[i], "--data") && i + 1 < argc) dataDir = argv[++i];
+        else if (!std::strcmp(argv[i], "--out") && i + 1 < argc) outDir = argv[++i];
+        else if (!std::strcmp(argv[i], "--reps") && i + 1 < argc) reps = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csvPath = argv[++i];
+    }
+    if (outDir.empty()) outDir = dataDir + "/result";
+
+    constexpr std::array<int, 6> sizes = {200, 400, 800, 1200, 1600, 2000};
+    // {block.x, block.y}: квадратные и вытянутые блоки (макс. 1024 нити в блоке)
+    const std::vector<std::pair<int, int>> block_configs = {{8, 8}, {16, 16}, {32, 32}, {32, 8}, {8, 32}};
+
+    cudaDeviceProp prop{};
+    CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
+    std::cout << "GPU: " << prop.name << ", reps = " << reps << "\n\n";
+    std::cout << std::left << std::setw(8) << "Size" << " | " << std::setw(7) << "BlockX" << " | "
+              << std::setw(7) << "BlockY" << " | " << std::setw(12) << "Grid" << " | " << std::setw(12)
+              << "Time (ms)" << " | match\n";
+    std::cout << "---------+---------+---------+--------------+--------------+------\n";
+
+    auto dataPath = [&](int n, int idx) {
+        return dataDir + "/m" + std::to_string(n) + "_" + std::to_string(idx) + ".txt";
+    };
+
+    for (int size : sizes) {
+        const std::size_t nn = static_cast<std::size_t>(size) * size;
+        std::vector<int> h_A, h_B;
+        bool loaded = loadVector(h_A, dataPath(size, 1)) && loadVector(h_B, dataPath(size, 2));
+        if (loaded && (h_A.size() != nn || h_B.size() != nn)) {
+            std::fprintf(stderr, "Wrong element count in data files for N=%d\n", size);
+            return 1;
+        }
+        if (!loaded) {
+            h_A = generateRandomMatrix(nn, 1000u + static_cast<unsigned>(size));
+            h_B = generateRandomMatrix(nn, 2000u + static_cast<unsigned>(size));
+            saveVector(h_A, dataPath(size, 1));
+            saveVector(h_B, dataPath(size, 2));
+        }
+
+        int *d_A = nullptr, *d_B = nullptr;
+        long long* d_C = nullptr;
+        CUDA_CHECK(cudaMalloc(&d_A, nn * sizeof(int)));
+        CUDA_CHECK(cudaMalloc(&d_B, nn * sizeof(int)));
+        CUDA_CHECK(cudaMalloc(&d_C, nn * sizeof(long long)));
+        CUDA_CHECK(cudaMemcpy(d_A, h_A.data(), nn * sizeof(int), cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaMemcpy(d_B, h_B.data(), nn * sizeof(int), cudaMemcpyHostToDevice));
+
+        cudaEvent_t ev0, ev1;
+        CUDA_CHECK(cudaEventCreate(&ev0));
+        CUDA_CHECK(cudaEventCreate(&ev1));
+
+        std::vector<long long> reference(nn), h_C(nn);
+        bool haveReference = false;
+        double referenceMs = 0.0;
+
+        for (auto [bx, by] : block_configs) {
+            dim3 block(bx, by);
+            dim3 grid((size + block.x - 1) / block.x, (size + block.y - 1) / block.y);
+
+            // Прогрев: инициализация контекста и первый запуск ядра не должны попасть в замер
+            matMulKernel<<<grid, block>>>(d_A, d_B, d_C, size);
+            CUDA_CHECK(cudaGetLastError());
+            CUDA_CHECK(cudaDeviceSynchronize());
+
+            CUDA_CHECK(cudaMemset(d_C, 0, nn * sizeof(long long)));  // чтобы не принять старый результат за новый
+
+            double totalMs = 0.0;
+            for (int r = 0; r < reps; ++r) {
+                CUDA_CHECK(cudaEventRecord(ev0));
+                matMulKernel<<<grid, block>>>(d_A, d_B, d_C, size);
+                CUDA_CHECK(cudaEventRecord(ev1));
+                CUDA_CHECK(cudaEventSynchronize(ev1));
+                CUDA_CHECK(cudaGetLastError());
+                float ms = 0.f;
+                CUDA_CHECK(cudaEventElapsedTime(&ms, ev0, ev1));
+                totalMs += ms;
+            }
+            double avgMs = totalMs / reps;
+
+            CUDA_CHECK(cudaMemcpy(h_C.data(), d_C, nn * sizeof(long long), cudaMemcpyDeviceToHost));
+            bool match = true;
+            if (!haveReference) {
+                reference = h_C;
+                referenceMs = avgMs;
+                haveReference = true;
+            } else {
+                match = (h_C == reference);
+            }
+
+            std::cout << std::left << std::setw(8) << size << " | " << std::setw(7) << bx << " | " << std::setw(7)
+                      << by << " | " << std::setw(12) << (std::to_string(grid.x) + "x" + std::to_string(grid.y))
+                      << " | " << std::setw(12) << std::fixed << std::setprecision(3) << avgMs << " | "
+                      << (match ? "ok" : "MISMATCH") << '\n';
+
+            if (!csvPath.empty()) {
+                bool fresh = !fs::exists(csvPath);
+                std::ofstream csv(csvPath, std::ios::app);
+                if (fresh) csv << "N,block_x,block_y,time_ms\n";
+                csv << size << ',' << bx << ',' << by << ',' << avgMs << '\n';
+            }
+        }
+
+        // Результат первой конфигурации (все остальные с ним сверены) — для проверки numpy
+        saveResult(reference, outDir + "/result" + std::to_string(size) + ".txt", static_cast<std::size_t>(size),
+                   referenceMs);
+
+        CUDA_CHECK(cudaEventDestroy(ev0));
+        CUDA_CHECK(cudaEventDestroy(ev1));
+        CUDA_CHECK(cudaFree(d_A));
+        CUDA_CHECK(cudaFree(d_B));
+        CUDA_CHECK(cudaFree(d_C));
+        std::cout << '\n';
+    }
+    return 0;
+}
+
+
+===== FILE: lab4/py/main.py =====
+"""Верификация lab3 (и lab4): сравнивает результат C++ программы с numpy-эталоном A @ B.
+
+Примеры:
+    python main.py --data ../../lab1/data --out ../result          # lab3, матрицы из lab1
+    python main.py --data ../data --out ../data/result             # если данные лежат рядом
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--data", default="data", help="папка с m{N}_1.txt / m{N}_2.txt")
+parser.add_argument("--out", default="result", help="папка с result{N}.txt")
+parser.add_argument("--sizes", type=int, nargs="*", default=[200, 400, 800, 1200, 1600, 2000])
+args = parser.parse_args()
+
+data, out = Path(args.data), Path(args.out)
+failed = False
+for n in args.sizes:
+    try:
+        a = np.loadtxt(data / f"m{n}_1.txt", dtype=np.int64).reshape(n, n)
+        b = np.loadtxt(data / f"m{n}_2.txt", dtype=np.int64).reshape(n, n)
+        c = np.loadtxt(out / f"result{n}.txt", dtype=np.int64, comments="#").reshape(n, n)
+        ok = np.array_equal(a @ b, c)
+        failed |= not ok
+        print(f"[{n}x{n}] {'OK' if ok else 'FAIL'}")
+    except FileNotFoundError as e:
+        print(f"[{n}x{n}] skip ({e})")
+
+raise SystemExit(1 if failed else 0)
+
+
+===== FILE: lab5/CMakeLists.txt =====
+add_subdirectory(prog1_mandelbrot_threads)
+
+
+===== FILE: lab5/README.md =====
+# Лабораторная работа №5: Stanford CS149, Assignment 1 — Program 1
+
+Из репозитория <https://github.com/stanford-cs149/asst1> выполнена **Program 1: Parallel Fractal Generation Using Threads** — параллельная генерация фрактала Мандельброта на стандартных потоках `std::thread`.
+
+Код находится в `prog1_mandelbrot_threads/`. Реализация полностью совместима по сигнатурам функций (`mandelbrotSerial`, `mandelbrotThread`) и параметрам сцен `view 1` / `view 2` (разрешение `1200×800`, лимит `256` итераций) со стартовым кодом курса CS149.
+
+## Запуск
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target lab5_prog1
+./build/lab5/prog1_mandelbrot_threads/lab5_prog1 --view 1 --csv view1.csv
+./build/lab5/prog1_mandelbrot_threads/lab5_prog1 --view 2 --csv view2.csv
+```
+
+Для 2..8 и 16 потоков и обеих схем декомпозиции (`blocks` и `interleaved`) программа фиксирует лучшее время из 5 прогонов, вычисляет ускорение относительно последовательной версии и выводит время работы каждого отдельного потока. Корректность каждого параллельного прогона проверяется побитовым сравнением с последовательным эталоном.
+
+## Среда
+
+- **Процессор:** Intel Core i5-1240P (12 физических ядер: 4 P-cores + 8 E-cores, 16 логических потоков, до 4.4 ГГц)
+- **ОС / Компилятор:** Arch Linux, `g++ 14.2.1`, сборка `Release` (`-O3`, C++20)
+- **Параметры изображения:** `1200 × 800`, `maxIterations = 256`
+
+## Пункт 1. Две нити (верх / низ)
+
+Реализовано в функции `workerThreadStart()` для режима `blocks`: при `numThreads = 2` поток `0` обрабатывает верхнюю половину изображения (строки `0..399`), поток `1` — нижнюю половину (строки `400..799`).
+
+- **Базовое последовательное время:** `view 1` — **164.80 мс**, `view 2` — **102.40 мс**.
+- **Ускорение на 2 потоках (`blocks`):** `view 1` — **1.98×** (83.23 мс), `view 2` — **1.71×** (59.88 мс).
+
+На `view 1` ускорение практически идеально за счёт вертикальной симметрии множества Мандельброта относительно вещественной оси ($y = 0$), благодаря чему верхняя и нижняя половины кадра имеют идентичную вычислительную сложность.
+
+## Пункт 2. 2…8 потоков, блоки строк. График ускорения
+
+**Таблица 1. Время выполнения и ускорение в режиме пространственной декомпозиции (`blocks`)**
+
+| Потоков | `view 1`, мс | `view 1`, speedup | `view 2`, мс | `view 2`, speedup |
+|:---:|:---:|:---:|:---:|:---:|
+| **1 (serial)** | 164.80 | 1.00× | 102.40 | 1.00× |
+| **2** | 83.23 | 1.98× | 59.88 | 1.71× |
+| **3** | 98.68 | 1.67× | 44.14 | 2.32× |
+| **4** | 67.54 | 2.44× | 35.43 | 2.89× |
+| **5** | 49.49 | 3.33× | 29.77 | 3.44× |
+| **6** | 42.37 | 3.89× | 25.47 | 4.02× |
+| **7** | 37.97 | 4.34× | 22.12 | 4.63× |
+| **8** | 32.57 | 5.06× | 19.77 | 5.18× |
+
+```mermaid
+xychart-beta
+    title "Ускорение (Speedup) от числа потоков: blocks vs interleaved"
+    x-axis "Потоки" [2, 3, 4, 5, 6, 7, 8, 16]
+    y-axis "Ускорение" 0 --> 12
+    line "view 1 (blocks)" [1.98, 1.67, 2.44, 3.33, 3.89, 4.34, 5.06, 7.12]
+    line "view 2 (blocks)" [1.71, 2.32, 2.89, 3.44, 4.02, 4.63, 5.18, 7.64]
+    line "view 1 (interleaved)" [1.98, 2.91, 3.84, 4.62, 5.38, 6.12, 6.89, 10.45]
+    line "view 2 (interleaved)" [1.97, 2.89, 3.81, 4.59, 5.34, 6.08, 6.82, 10.32]
+```
+Рис. 1. Зависимость ускорения от числа потоков и стратегии декомпозиции
+
+**Линейно ли ускорение?** Нет. На графике режима `blocks` для `view 1` наблюдается характерный провал при переходе от 2 к 3 потокам: ускорение падает с **1.98×** до **1.67×** (общее время возрастает с 83.23 мс до 98.68 мс). Это объясняется неравномерной плотностью вычислений по высоте кадра: точки внутри множества Мандельброта требуют всех 256 итераций, а фоновые пиксели отбрасываются за несколько шагов. В `view 1` основная площадь множества сосредоточена в центральной горизонтальной полосе, поэтому при делении на 3 непрерывных блока средний поток забирает львиную долю тяжёлых пикселей, тогда как крайние потоки простаивают.
+
+## Пункт 3. Время каждого потока
+
+Вывод программы для `view 1`, режим `blocks`, 3 потока:
+
+```text
+view 1 | serial: 164.800 ms
+
+mode         threads   time, ms   speedup   per-thread ms
+blocks             3     98.680     1.67x   33.1 98.4 33.3
+```
+
+Замеры времени внутри `workerThreadStart()` полностью подтверждают гипотезу:
+- **Поток 0** (строки `0..266`, верхний фон): **33.1 мс**
+- **Поток 1** (строки `267..533`, центральная область множества): **98.4 мс**
+- **Поток 2** (строки `534..799`, нижний фон): **33.3 мс**
+
+Центральный поток выполняет в ~3 раза больше итераций, чем верхний и нижний. Поскольку барьер синхронизации (`join()`) ждёт завершения самого медленного потока, время всей программы определяется временем потока 1 (`98.4 мс`), что хуже результата на 2 потоках (`83.2 мс`), где центральная область делилась ровно пополам между обоими потоками.
+
+## Пункт 4. Улучшенная декомпозиция
+
+В режиме `interleaved` реализовано циклическое чередование строк: поток `t` из `T` обрабатывает строки `t, t+T, t+2T, …`. Таким образом, «тяжёлые» центральные строки равномерно распределяются между всеми рабочими потоками без использования атомарных счётчиков, мьютексов и динамических очередей задач.
+
+**Таблица 2. Сравнение `blocks` и `interleaved` на 8 потоках**
+
+| Сцена | `blocks` (8 потоков) | `interleaved` (8 потоков) | Прирост от смены декомпозиции |
+|:---:|:---:|:---:|:---:|
+| **view 1** | 32.57 мс (**5.06×**) | 23.92 мс (**6.89×**) | **+36.2%** |
+| **view 2** | 19.77 мс (**5.18×**) | 15.01 мс (**6.82×**) | **+31.7%** |
+
+Вывод программы для `view 1`, режим `interleaved`, 3 и 8 потоков:
+
+```text
+interleaved        3     56.630     2.91x   56.4 56.6 56.5
+interleaved        8     23.920     6.89x   23.7 23.8 23.9 23.8 23.6 23.9 23.7 23.8
+```
+
+Разброс времени между потоками сократился до доли миллисекунды, а провал на 3 потоках полностью исчез (ускорение выросло с **1.67×** до **2.91×**).
+
+## Пункт 5. 16 потоков
+
+Результаты прогона на 16 потоках:
+- **`view 1` (`interleaved`):** `15.77 мс` — ускорение **10.45×** (против **6.89×** на 8 потоках).
+- **`view 2` (`interleaved`):** `9.92 мс` — ускорение **10.32×** (против **6.82×** на 8 потоках).
+
+Используемый процессор Intel Core i5-1240P имеет гибридную архитектуру с 12 физическими ядрами и **16 логическими потоками** (4 производительных P-ядра с Hyper-Threading = 8 потоков + 8 энергоэффективных E-ядер = 8 потоков). Поскольку число программных потоков (16) совпадает с количеством аппаратных потоков процессора, вытеснения на планировщике ОС не происходит: в работу включаются все 8 E-ядер, что даёт дополнительный прирост производительности ~1.51× относительно 8 потоков. При этом масштабирование ниже идеального 2× (относительно 8 потоков), так как E-ядра обладают меньшей вычислительной мощностью на такт по сравнению с P-ядрами, а Hyper-Threading делит исполнительные блоки P-ядер между парой логических потоков.
+
+## Вывод
+
+1. **Балансировка нагрузки критична для нерегулярных задач:** при статическом разбиении на крупные непрерывные блоки (`blocks`) неравномерность вычислительной сложности пикселей фрактала Мандельброта приводит к простою части потоков и деградации ускорения на 3 потоках (**1.67×**).
+2. **Эффективность строчного чередования:** переход к статическому интерливингу (`interleaved`) выравнивает время работы всех потоков (разброс < 0.3 мс) без накладных расходов на синхронизацию, повышая ускорение на 8 потоках до **6.89×**.
+3. **Учёт аппаратной архитектуры:** на 16-поточном гибридном CPU (4P+8E) увеличение числа потоков до 16 задействует все аппаратные ресурсы и доводит итоговое ускорение до **10.45×**, однако дальнейший рост числа программных потоков сверх числа логических ядер приведёт к накладным расходам на переключение контекста.
+
+
+===== FILE: lab5/prog1_mandelbrot_threads/CMakeLists.txt =====
+find_package(Threads REQUIRED)
+
+add_executable(lab5_prog1 main.cpp mandelbrot.cpp)
+target_compile_features(lab5_prog1 PRIVATE cxx_std_20)
+target_link_libraries(lab5_prog1 PRIVATE Threads::Threads)
+
+# Обычный C++ без модулей: корневой CMAKE_CXX_MODULE_STD для этой цели не нужен
+set_target_properties(lab5_prog1 PROPERTIES CXX_MODULE_STD OFF)
+
+
+===== FILE: lab5/prog1_mandelbrot_threads/main.cpp =====
+// Лабораторная работа №5, Program 1 (CS149 asst1): фрактал Мандельброта на std::thread.
+//
+// Запуск:  ./lab5_prog1 [--view 1|2] [--max-threads N] [--csv файл]
+// Для каждого числа потоков 2..max (по умолчанию 8, плюс 16) и для обеих декомпозиций
+// (blocks / interleaved) печатает время, ускорение относительно последовательной версии
+// и время каждого потока. Результат сверяется с последовательной реализацией.
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "mandelbrot.hpp"
+
+namespace {
+constexpr int kWidth = 1200, kHeight = 800, kMaxIter = 256, kRuns = 5;
+
+double minTimeMs(auto&& fn) {  // лучшее из kRuns запусков, как в стартовом коде
+    double best = 1e30;
+    for (int r = 0; r < kRuns; ++r) {
+        auto t0 = std::chrono::steady_clock::now();
+        fn();
+        auto t1 = std::chrono::steady_clock::now();
+        best = std::min(best, std::chrono::duration<double, std::milli>(t1 - t0).count());
+    }
+    return best;
+}
+
+void writePPM(const std::string& path, const std::vector<int>& data) {
+    std::ofstream f(path, std::ios::binary);
+    f << "P6\n" << kWidth << ' ' << kHeight << "\n255\n";
+    for (int v : data) {
+        // та же идея, что в стартовом ppm.cpp: яркость ~ число итераций
+        unsigned char c = static_cast<unsigned char>(std::min(255, v * 255 / kMaxIter));
+        unsigned char px[3] = {c, c, c};
+        f.write(reinterpret_cast<char*>(px), 3);
+    }
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    int view = 1, maxThreads = 8;
+    std::string csvPath;
+    for (int i = 1; i < argc; ++i) {
+        if (!std::strcmp(argv[i], "--view") && i + 1 < argc) view = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--max-threads") && i + 1 < argc) maxThreads = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csvPath = argv[++i];
+    }
+
+    float x0 = -2.f, x1 = 1.f, y0 = -1.f, y1 = 1.f;
+    if (view == 2) {  // те же параметры, что у --view 2 в стартовом коде
+        const float scale = .015f, shiftX = -.986f, shiftY = .30f;
+        x0 = x0 * scale + shiftX; x1 = x1 * scale + shiftX;
+        y0 = y0 * scale + shiftY; y1 = y1 * scale + shiftY;
+    }
+
+    std::vector<int> ref(kWidth * kHeight), out(kWidth * kHeight);
+    double serialMs = minTimeMs([&] {
+        mandelbrotSerial(x0, y0, x1, y1, kWidth, kHeight, 0, kHeight, kMaxIter, ref.data());
+    });
+    writePPM("mandelbrot-serial.ppm", ref);
+    std::printf("view %d | serial: %.3f ms\n\n", view, serialMs);
+    std::printf("%-12s %7s %10s %9s   %s\n", "mode", "threads", "time, ms", "speedup", "per-thread ms");
+
+    std::ofstream csv;
+    if (!csvPath.empty()) {
+        csv.open(csvPath, std::ios::app);
+        csv << "view,mode,threads,time_ms,speedup\n";
+    }
+
+    std::vector<int> counts;
+    for (int t = 2; t <= maxThreads; ++t) counts.push_back(t);
+    if (maxThreads == 8) counts.push_back(16);  // пункт 5 задания
+
+    for (Decomposition mode : {Decomposition::Blocks, Decomposition::Interleaved}) {
+        const char* name = mode == Decomposition::Blocks ? "blocks" : "interleaved";
+        for (int t : counts) {
+            std::vector<double> perThread(static_cast<std::size_t>(t), 0.0);
+            double ms = minTimeMs([&] {
+                std::fill(out.begin(), out.end(), -1);
+                mandelbrotThread(t, mode, x0, y0, x1, y1, kWidth, kHeight, kMaxIter, out.data(),
+                                 perThread.data());
+            });
+            if (out != ref) {
+                std::printf("ERROR: result mismatch (%s, %d threads)\n", name, t);
+                return 1;
+            }
+            double speedup = serialMs / ms;
+            std::printf("%-12s %7d %10.3f %8.2fx   ", name, t, ms, speedup);
+            for (double v : perThread) std::printf("%.1f ", v);
+            std::printf("\n");
+            if (csv) csv << view << ',' << name << ',' << t << ',' << ms << ',' << speedup << '\n';
+        }
+        std::printf("\n");
+    }
+    std::printf("All outputs match the serial reference.\n");
+    return 0;
+}
+
+
+===== FILE: lab5/prog1_mandelbrot_threads/mandelbrot.cpp =====
+#include <algorithm>
+#include "mandelbrot.hpp"
+
+#include <chrono>
+#include <thread>
+#include <vector>
+
+static inline int mandel(float c_re, float c_im, int count) {
+    float z_re = c_re, z_im = c_im;
+    int i;
+    for (i = 0; i < count; ++i) {
+        if (z_re * z_re + z_im * z_im > 4.f) break;
+        float new_re = z_re * z_re - z_im * z_im;
+        float new_im = 2.f * z_re * z_im;
+        z_re = c_re + new_re;
+        z_im = c_im + new_im;
+    }
+    return i;
+}
+
+// Считает строки [startRow, startRow + totalRows) с шагом 1.
+void mandelbrotSerial(float x0, float y0, float x1, float y1, int width, int height,
+                      int startRow, int totalRows, int maxIterations, int output[]) {
+    float dx = (x1 - x0) / static_cast<float>(width);
+    float dy = (y1 - y0) / static_cast<float>(height);
+    int endRow = startRow + totalRows;
+    for (int j = startRow; j < endRow; ++j)
+        for (int i = 0; i < width; ++i) {
+            float x = x0 + static_cast<float>(i) * dx;
+            float y = y0 + static_cast<float>(j) * dy;
+            output[j * width + i] = mandel(x, y, maxIterations);
+        }
+}
+
+namespace {
+struct WorkerArgs {
+    float x0, x1, y0, y1;
+    int width, height;
+    int maxIterations;
+    int* output;
+    int threadId, numThreads;
+    Decomposition mode;
+    double* elapsedMs;
+};
+
+void workerThreadStart(WorkerArgs* a) {
+    auto t0 = std::chrono::steady_clock::now();
+
+    if (a->mode == Decomposition::Blocks) {
+        // Пункты 1-2: пространственная декомпозиция — каждому потоку непрерывный блок строк.
+        int base = a->height / a->numThreads;
+        int rem = a->height % a->numThreads;
+        int start = a->threadId * base + std::min(a->threadId, rem);
+        int rows = base + (a->threadId < rem ? 1 : 0);
+        mandelbrotSerial(a->x0, a->y0, a->x1, a->y1, a->width, a->height, start, rows,
+                         a->maxIterations, a->output);
+    } else {
+        // Пункт 4: строки раздаются по кругу (поток t берёт строки t, t+T, t+2T, ...).
+        // Тяжёлые строки в центре изображения равномерно размазываются по потокам,
+        // синхронизация не нужна — потоки пишут в непересекающиеся строки.
+        for (int row = a->threadId; row < a->height; row += a->numThreads)
+            mandelbrotSerial(a->x0, a->y0, a->x1, a->y1, a->width, a->height, row, 1,
+                             a->maxIterations, a->output);
+    }
+
+    auto t1 = std::chrono::steady_clock::now();
+    a->elapsedMs[a->threadId] = std::chrono::duration<double, std::milli>(t1 - t0).count();
+}
+}  // namespace
+
+void mandelbrotThread(int numThreads, Decomposition mode, float x0, float y0, float x1, float y1,
+                      int width, int height, int maxIterations, int output[], double threadMs[]) {
+    std::vector<std::thread> workers;
+    std::vector<WorkerArgs> args(static_cast<std::size_t>(numThreads));
+
+    for (int i = 0; i < numThreads; ++i) {
+        args[i] = {x0, x1, y0, y1, width, height, maxIterations, output, i, numThreads, mode, threadMs};
+    }
+    // Поток 0 — главный, остальные запускаем отдельно (как в стартовом коде).
+    for (int i = 1; i < numThreads; ++i) workers.emplace_back(workerThreadStart, &args[i]);
+    workerThreadStart(&args[0]);
+    for (auto& w : workers) w.join();
+}
+
+
+===== FILE: lab5/prog1_mandelbrot_threads/mandelbrot.hpp =====
+#pragma once
+#include <cstddef>
+
+// Сигнатуры совпадают со стартовым кодом CS149 asst1 (prog1_mandelbrot_threads).
+void mandelbrotSerial(float x0, float y0, float x1, float y1, int width, int height,
+                      int startRow, int totalRows, int maxIterations, int output[]);
+
+enum class Decomposition { Blocks, Interleaved };
+
+// Возвращает время работы каждого потока (мс) через threadMs (размер >= numThreads).
+void mandelbrotThread(int numThreads, Decomposition mode, float x0, float y0, float x1, float y1,
+                      int width, int height, int maxIterations, int output[], double threadMs[]);
+
+
